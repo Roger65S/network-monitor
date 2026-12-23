@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network Monitor</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<canvas id="desk" aria-hidden="true"></canvas>
+<header>
+  <div id="health" role="status"><span id="light"></span><div><h1 id="verdict">Checking your connection</h1><p id="why">This takes a few seconds.</p></div></div>
+  <nav id="menu" aria-label="Pages"></nav>
+  <div id="tools">
+    <button type="button" id="guard"></button>
+    <button type="button" id="detail" aria-pressed="false" title="Show addresses and exact numbers">Details</button>
+    <button type="button" class="round" id="theme"></button>
+  </div>
+  <div id="window" hidden>
+    <button type="button" data-window="minimize" aria-label="Minimize"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5h10"/></svg></button>
+    <button type="button" data-window="maximize" aria-label="Maximize"><svg viewBox="0 0 10 10" aria-hidden="true"><path class="grow" d="M.5 .5h9v9h-9z"/><path class="shrink" d="M.5 2.5h7v7h-7zM2.5 2.5v-2h7v7h-2"/></svg></button>
+    <button type="button" data-window="close" aria-label="Close"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M.5 .5l9 9M9.5 .5l-9 9"/></svg></button>
+  </div>
+</header>
+<main>
+  <div id="home">
+    <section id="map" aria-label="Live map of your network"></section>
+    <div id="flow"><p class="in"><b id="down">0</b> <span><span id="down-unit">Kbps</span> in</span></p><p class="rest"><span class="out"><b id="up">0</b> <span id="up-unit">Kbps</span> out</span><button type="button" id="away"><b>–</b> <span>to the internet</span></button></p></div>
+    <div id="charts"></div>
+  </div>
+  <div id="page" class="page" hidden></div>
+  <aside id="panel" aria-label="About what you clicked" hidden><button class="round" id="shut" type="button" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="inside"></div></aside>
+</main>
+<dialog id="safe" aria-labelledby="safe-title"></dialog>
+<div id="toasts" role="status"></div>
+
+<!-- The three machines on the map. Their lights follow the real state of the line. -->
+<template id="art-pc"><svg viewBox="0 0 148 124" aria-hidden="true">
+  <defs><linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="m1"/><stop offset=".5" class="m2"/><stop offset="1" class="m3"/></linearGradient><linearGradient id="screen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16233c"/><stop offset="1" stop-color="#0a101d"/></linearGradient><linearGradient id="glow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7db2ff" stop-opacity=".55"/><stop offset="1" stop-color="#7db2ff" stop-opacity="0"/></linearGradient><radialGradient id="floor"><stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><clipPath id="glass"><rect x="13" y="11" width="122" height="71" rx="6"/></clipPath></defs>
+  <ellipse cx="74" cy="115" rx="56" ry="7" fill="url(#floor)"/><path d="M64 84h20l3 24H61z" fill="url(#metal)"/><rect x="46" y="105" width="56" height="7" rx="3.5" fill="url(#metal)"/>
+  <rect x="8" y="6" width="132" height="81" rx="10" fill="url(#metal)"/><rect x="13" y="11" width="122" height="71" rx="6" fill="url(#screen)"/><g clip-path="url(#glass)"><path class="area" fill="url(#glow)"/><path class="trace" fill="none" stroke="#a9cbff" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 11h58L41 82H13z" fill="#fff" opacity=".05"/></g>
+</svg></template>
+<template id="art-router"><svg viewBox="0 0 148 104" aria-hidden="true">
+  <defs><linearGradient id="side" x1="0" x2="1"><stop offset="0" class="m3"/><stop offset=".28" class="m1"/><stop offset=".7" class="m2"/><stop offset="1" class="m3"/></linearGradient><linearGradient id="lid" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" class="m0"/><stop offset="1" class="m2"/></linearGradient><filter id="soft" x="-60%" y="-120%" width="220%" height="340%"><feGaussianBlur stdDeviation="4"/></filter><radialGradient id="floor2"><stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
+  <ellipse cx="74" cy="90" rx="66" ry="10" fill="url(#floor2)"/><path d="M16 40v25c0 12 26 21 58 21s58-9 58-21V40z" fill="url(#side)"/><ellipse cx="74" cy="40" rx="58" ry="21" fill="url(#lid)"/><ellipse class="led haze" cx="74" cy="40" rx="35" ry="12.5" filter="url(#soft)"/><ellipse class="led" cx="74" cy="40" rx="35" ry="12.5"/>
+</svg></template>
+<template id="art-provider"><svg viewBox="0 0 120 138" aria-hidden="true">
+  <defs><linearGradient id="steel" x1="0" x2="1"><stop offset="0" class="m1"/><stop offset="1" class="m3"/></linearGradient><filter id="soft2" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="4.5"/></filter><radialGradient id="floor3"><stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
+  <ellipse cx="60" cy="128" rx="48" ry="7" fill="url(#floor3)"/><g fill="none" stroke="url(#steel)" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="4.5" d="M57 30L38 124M63 30l19 94"/><path stroke-width="2.2" d="M53.5 50h13M50 68h20M46.5 87h27M42 106h36M54 49l15 19M66 49L51 68M50.5 69l22 18M69.5 69l-22 18M47 88l30 18M73 88l-30 18M42.5 107l38 16M77.5 107l-38 16"/></g><rect x="30" y="120" width="60" height="7" rx="3.5" fill="url(#steel)"/>
+  <g fill="none" stroke="url(#steel)" stroke-width="3" stroke-linecap="round"><path d="M46 31a18 18 0 0 1 0-20M74 31a18 18 0 0 0 0-20" opacity=".9"/><path d="M36 37a30 30 0 0 1 0-32M84 37a30 30 0 0 0 0-32" opacity=".45"/></g><circle class="bead haze" cx="60" cy="21" r="6.5" filter="url(#soft2)"/><circle class="bead" cx="60" cy="21" r="5"/>
+</svg></template>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
